@@ -121,7 +121,7 @@ export default async function Home() {
           {testimonials.length ? (
             <div className="mt-8 grid gap-5 md:grid-cols-3">{testimonials.map((t, i) => <Card key={i}><p className="text-sm">“{t.quote}”</p><p className="mt-3 text-sm font-semibold">{t.name}</p></Card>)}</div>
           ) : (
-            <p className="mt-6 rounded-xl2 border border-dashed border-line bg-surface/60 p-6 text-sm text-ink-muted">Customer stories will appear here once real, consented testimonials are added by the administrator (Settings → Site content).</p>
+            <p className="mt-6 rounded-xl2 border border-dashed border-line bg-surface/60 p-6 text-sm text-ink-muted">Customer stories will appear here once real, consented testimonials are added by the administrator (Admin → Site content).</p>
           )}
         </div>
       </section>

@@ -13,7 +13,7 @@ export default async function Contact() {
       <p className="mt-3 text-ink-muted">Consultations are held online or at a location arranged with you. We do not operate a walk-in nutrition centre.</p>
       <Card className="mt-8">
         {any ? <dl className="divide-y divide-line">{rows.filter(([, v]) => v).map(([k, v, href]) => <div key={k} className="flex gap-4 py-3 first:pt-0 last:pb-0"><dt className="w-24 shrink-0 text-sm text-ink-muted">{k}</dt><dd className="text-sm font-medium">{href ? <a className="text-brand hover:underline" href={href}>{v}</a> : v}</dd></div>)}</dl>
-        : <p className="text-sm text-ink-muted">Contact details have not been published yet. The administrator can add them under Settings → Site content.</p>}
+        : <p className="text-sm text-ink-muted">Contact details have not been published yet. The administrator can add them under Admin → Site content.</p>}
       </Card>
     </div></div>
   );

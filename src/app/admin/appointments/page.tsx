@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Card, EmptyState, PageHeader } from '@/components/ui';
 import { StatusBadge } from '@/components/booking/StatusBadge';
 import { createClient } from '@/lib/supabase/server';
@@ -21,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (<><PageHeader title="Appointments" />
     <form className="mb-4 flex gap-2"><select name="status" defaultValue={sp.status ?? ''} className="input !w-auto" aria-label="Filter by status"><option value="">All statuses</option>{statuses.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}</select><button className="rounded-lg bg-brand px-4 text-sm font-semibold text-white">Filter</button></form>
     {data?.length ? <Card className="!p-0 overflow-x-auto"><table className="table-base"><thead><tr><th>When</th><th>Customer</th><th>Nutritionist</th><th>Type</th><th>Paid / fee</th><th>Status</th><th /></tr></thead>
-      <tbody>{data.map((a) => <tr key={a.id}><td className="whitespace-nowrap">{formatDateTime(a.starts_at)}<p className="text-xs text-ink-muted">{a.reference}</p></td><td>{cn.get(a.customer_id)}</td><td>{nn.get(a.nutritionist_id)}</td><td>{MODE_LABEL[a.mode]}</td>
+      <tbody>{data.map((a) => <tr key={a.id}><td className="whitespace-nowrap"><Link className="font-medium text-brand hover:underline" href={`/admin/appointments/${a.id}`}>{formatDateTime(a.starts_at)}</Link><p className="text-xs text-ink-muted">{a.reference}</p></td><td>{cn.get(a.customer_id)}</td><td>{nn.get(a.nutritionist_id)}</td><td>{MODE_LABEL[a.mode]}</td>
         <td>{formatMoney(b.get(a.id)?.paid_minor ?? 0, a.currency)} / {formatMoney(a.price_minor, a.currency)}</td><td><StatusBadge status={a.status} /></td>
         <td>{['pending_payment', 'confirmed', 'balance_due'].includes(a.status) && <form action={adminCancelAction}><input type="hidden" name="id" value={a.id} /><button className="font-semibold text-danger hover:underline">Cancel</button></form>}</td></tr>)}</tbody></table></Card>
       : <EmptyState title="No appointments" />}</>);

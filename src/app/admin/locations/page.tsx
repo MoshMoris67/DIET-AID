@@ -1,0 +1,13 @@
+import { Badge, Button, Card, EmptyState, Field, PageHeader } from '@/components/ui';
+import { AdminBanner } from '@/components/portal/AdminBanner';
+import { createClient } from '@/lib/supabase/server';
+import { requirePermission } from '@/lib/auth/session';
+import { addLocationAction2, toggleLocationAction } from '../content-actions';
+export const metadata = { title: 'Meeting locations' };
+export default async function Page({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  await requirePermission('services.manage'); const sp = await searchParams; const supabase = await createClient();
+  const { data } = await supabase.from('predefined_locations').select('*').order('name');
+  return (<><PageHeader title="Meeting locations" description="Predefined places customers can choose for physical consultations. They can also enter their own address." /><AdminBanner saved={sp.saved} error={sp.error} />
+    <Card className="mb-6"><form action={addLocationAction2} className="grid max-w-3xl gap-4 sm:grid-cols-2"><Field label="Name" htmlFor="name"><input id="name" name="name" className="input" required /></Field><Field label="Address" htmlFor="address"><input id="address" name="address" className="input" required /></Field><Field label="Directions" htmlFor="directions"><input id="directions" name="directions" className="input" /></Field><Field label="Contact details" htmlFor="contact_details"><input id="contact_details" name="contact_details" className="input" /></Field><div className="sm:col-span-2"><Field label="Meeting instructions" htmlFor="instructions"><input id="instructions" name="instructions" className="input" /></Field></div><div className="sm:col-span-2"><Button type="submit">Add location</Button></div></form></Card>
+    {data?.length ? <div className="grid gap-4 md:grid-cols-2">{data.map((l) => <Card key={l.id}><div className="flex items-start justify-between"><div><h2 className="font-semibold">{l.name}</h2><p className="text-sm text-ink-muted">{l.address}</p></div><Badge tone={l.active ? 'green' : 'gray'}>{l.active ? 'Active' : 'Disabled'}</Badge></div>{l.directions && <p className="mt-2 text-sm">Directions: {l.directions}</p>}{l.instructions && <p className="text-sm text-ink-muted">{l.instructions}</p>}<form action={toggleLocationAction} className="mt-3"><input type="hidden" name="id" value={l.id} /><input type="hidden" name="active" value={String(!l.active)} /><button className="text-sm font-semibold text-brand hover:underline">{l.active ? 'Disable' : 'Enable'}</button></form></Card>)}</div> : <EmptyState title="No locations yet">Customers can still enter their own address for physical consultations.</EmptyState>}</>);
+}
