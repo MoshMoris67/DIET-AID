@@ -63,6 +63,8 @@ export async function bookAndPayAction(_: FormState, fd: FormData): Promise<Form
     if (error?.message.includes('assessment_required')) redirect(`/account/assessment?next=${encodeURIComponent(`/book/${v.nutritionist_id}`)}`);
     return { error: friendlyBookingError(error?.message) };
   }
+  const { data: cartRow } = await supabase.from('carts').select('id').maybeSingle();
+  if (cartRow) { const { count } = await supabase.from('cart_items').select('product_id', { count: 'exact', head: true }).eq('cart_id', cartRow.id); if (count) redirect(`/checkout?appointment=${apptId}`); }   // combined checkout
   const { data: appt } = await supabase.from('appointments').select('starts_at,deposit_minor,currency').eq('id', apptId).single();
   const res = await startPesapalCheckout({ appointmentId: apptId, kind: 'consultation_deposit', description: `Consultation deposit ${appt ? formatDateTime(appt.starts_at) : ''}` });
   if (res.error || !res.redirectUrl) {

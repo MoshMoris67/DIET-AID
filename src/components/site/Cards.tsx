@@ -34,14 +34,14 @@ export function ProductCard({ p }: { p: Product }) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const src = img && base ? `${base}/storage/v1/object/public/product-images/${img.storage_path}` : null;
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl2 border border-line bg-card shadow-card transition hover:shadow-lift">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-xl2 border border-line bg-card shadow-card transition hover:shadow-lift">
       <div className="flex aspect-[4/3] items-center justify-center bg-surface">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src ? <img src={src} alt={img?.alt ?? p.name} className="h-full w-full object-cover" /> : <span className="text-xs text-ink-muted">No image yet</span>}
       </div>
       <div className="flex flex-1 flex-col p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-brand">{p.product_categories?.name}</p>
-        <h3 className="mt-1 font-semibold">{p.name}</h3>
+        <h3 className="mt-1 font-semibold"><Link href={`/shop/${p.slug}`} className="after:absolute after:inset-0 hover:text-brand">{p.name}</Link></h3>
         {p.short_description && <p className="mt-1 text-sm text-ink-muted line-clamp-2">{p.short_description}</p>}
         <div className="mt-auto flex items-center justify-between pt-4">
           <span className="font-bold text-brand-deep">{formatMoney(p.price, p.currency)}</span>

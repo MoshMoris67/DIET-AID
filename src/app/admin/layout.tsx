@@ -4,7 +4,8 @@ import { ADMIN_ROLES, hasPermission, requireRole } from '@/lib/auth/session';
 const ITEMS = [
   { href: '/admin', label: 'Dashboard', perm: null }, { href: '/admin/customers', label: 'Customers', perm: 'customers.view' },
   { href: '/admin/nutritionists', label: 'Nutritionists', perm: 'nutritionists.manage' }, { href: '/admin/categories', label: 'Categories & pricing', perm: 'categories.manage' },
-  { href: '/admin/appointments', label: 'Appointments', perm: 'appointments.manage' }, { href: '/admin/reports', label: 'Report approvals', perm: 'reports.approve' }, { href: '/admin/payments', label: 'Payments', perm: 'payments.view' }, { href: '/admin/refunds', label: 'Refunds', perm: 'refunds.manage' },
+  { href: '/admin/appointments', label: 'Appointments', perm: 'appointments.manage' }, { href: '/admin/reports', label: 'Report approvals', perm: 'reports.approve' }, { href: '/admin/products', label: 'Products', perm: 'products.manage' }, { href: '/admin/inventory', label: 'Inventory', perm: 'inventory.manage' }, { href: '/admin/orders', label: 'Orders', perm: 'orders.manage' }, { href: '/admin/deliveries', label: 'Deliveries', perm: 'deliveries.manage' },
+  { href: '/admin/payments', label: 'Payments', perm: 'payments.view' }, { href: '/admin/expenses', label: 'Expenses', perm: 'expenses.manage' }, { href: '/admin/finance', label: 'Financial reports', perm: 'finance.view' }, { href: '/admin/refunds', label: 'Refunds', perm: 'refunds.manage' },
   { href: '/admin/settings', label: 'Settings', perm: 'settings.manage' }, { href: '/admin/audit', label: 'Audit logs', perm: 'audit.view' },
 ];
 export default async function Layout({ children }: { children: React.ReactNode }) {

@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   if (!tracking || !ref || !isServiceRoleConfigured) return NextResponse.redirect(`${origin}/account/payments?status=unknown`);
   try {
     const r = await finalizePesapalPayment(tracking, ref);
-    const target = r.appointmentId ? `/account/appointments/${r.appointmentId}` : '/account/payments';
+    const target = r.appointmentId ? `/account/appointments/${r.appointmentId}` : r.orderId ? `/account/orders/${r.orderId}` : '/account/payments';
     const flag = r.state === 'successful' && ['applied', 'already_processed', 'duplicate'].includes(r.result) ? 'paid' : r.state === 'failed' ? 'failed' : r.state === 'pending' ? 'pending' : 'review';
     return NextResponse.redirect(`${origin}${target}?payment=${flag}`);
   } catch {
