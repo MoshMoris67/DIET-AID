@@ -4,7 +4,8 @@ import { ADMIN_ROLES, hasPermission, requireRole } from '@/lib/auth/session';
 const ITEMS = [
   { href: '/admin', label: 'Dashboard', perm: null }, { href: '/admin/customers', label: 'Customers', perm: 'customers.view' },
   { href: '/admin/nutritionists', label: 'Nutritionists', perm: 'nutritionists.manage' }, { href: '/admin/categories', label: 'Categories & pricing', perm: 'categories.manage' },
-  { href: '/admin/audit', label: 'Audit logs', perm: 'audit.view' },
+  { href: '/admin/appointments', label: 'Appointments', perm: 'appointments.manage' }, { href: '/admin/payments', label: 'Payments', perm: 'payments.view' }, { href: '/admin/refunds', label: 'Refunds', perm: 'refunds.manage' },
+  { href: '/admin/settings', label: 'Settings', perm: 'settings.manage' }, { href: '/admin/audit', label: 'Audit logs', perm: 'audit.view' },
 ];
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await requireRole(ADMIN_ROLES, '/admin');

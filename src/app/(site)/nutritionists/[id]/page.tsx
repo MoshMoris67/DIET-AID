@@ -28,8 +28,8 @@ export default async function NutritionistProfile({ params }: { params: Promise<
       <aside><Card className="sticky top-24">
         <p className="text-sm text-ink-muted">Consultation fee</p><p className="text-3xl font-bold text-brand-deep">{formatMoney(n.consultation_fee, n.currency)}</p>
         <p className="mt-1 text-xs text-ink-muted">A deposit confirms your booking; the balance is paid before the consultation.</p>
-        <ButtonLink href={`/login?next=/nutritionists/${n.id}`} size="lg" className="mt-5 w-full">Sign in to book</ButtonLink>
-        <p className="mt-3 text-xs text-ink-muted">Live availability and the booking flow are delivered in the next development stage (booking engine and payments).</p>
+        <ButtonLink href={`/book/${n.id}`} size="lg" className="mt-5 w-full">Book consultation</ButtonLink>
+        <p className="mt-3 text-xs text-ink-muted">You will be asked to sign in and complete a short assessment before choosing a time.</p>
       </Card></aside>
     </div></div>
   );
