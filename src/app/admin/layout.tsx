@@ -1,0 +1,14 @@
+import { PortalShell } from '@/components/portal/PortalShell';
+import { ADMIN_ROLES, hasPermission, requireRole } from '@/lib/auth/session';
+
+const ITEMS = [
+  { href: '/admin', label: 'Dashboard', perm: null }, { href: '/admin/customers', label: 'Customers', perm: 'customers.view' },
+  { href: '/admin/nutritionists', label: 'Nutritionists', perm: 'nutritionists.manage' }, { href: '/admin/categories', label: 'Categories & pricing', perm: 'categories.manage' },
+  { href: '/admin/audit', label: 'Audit logs', perm: 'audit.view' },
+];
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const user = await requireRole(ADMIN_ROLES, '/admin');
+  const allowed = await Promise.all(ITEMS.map((i) => (i.perm ? hasPermission(i.perm) : true)));
+  const nav = ITEMS.filter((_, i) => allowed[i]).map(({ href, label }) => ({ href, label }));
+  return <PortalShell title="Administration" user={{ name: user.fullName, email: user.email }} nav={nav}>{children}</PortalShell>;
+}

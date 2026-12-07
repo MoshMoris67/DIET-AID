@@ -1,0 +1,6 @@
+import { PortalShell } from '@/components/portal/PortalShell';
+import { requireRole } from '@/lib/auth/session';
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const user = await requireRole(['nutritionist'], '/nutritionist');
+  return <PortalShell title="Nutritionist" user={{ name: user.fullName, email: user.email }} nav={[{ href: '/nutritionist', label: 'Overview' }, { href: '/nutritionist/profile', label: 'My profile' }]}>{children}</PortalShell>;
+}

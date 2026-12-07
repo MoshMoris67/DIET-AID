@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand tokens (space-separated RGB). Adjust here to match the official logo. */
+  --brand: 23 107 69;          /* #176B45 primary green */
+  --brand-deep: 16 75 52;      /* #104B34 */
+  --brand-fresh: 101 169 130;  /* #65A982 */
+  --brand-soft: 231 242 235;
+  --gold: 201 164 76;          /* #C9A44C */
+  --gold-soft: 247 240 222;
+  --surface: 246 248 245;      /* #F6F8F5 */
+  --card: 255 255 255;
+  --ink: 38 52 45;             /* #26342D */
+  --ink-muted: 98 112 104;
+  --line: 224 231 226;
+  --danger: 185 56 56;
+  --warn: 176 122 18;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { @apply bg-white font-sans text-ink antialiased; }
+h1, h2, h3, h4 { @apply font-display tracking-tight text-ink; }
+:focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; }
+::selection { background: rgb(var(--brand-fresh) / 0.35); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .section { @apply py-14 sm:py-20; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand; }
+  .input { @apply block w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 shadow-sm transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-surface; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .table-base { @apply w-full text-left text-sm; }
+  .table-base th { @apply border-b border-line px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-muted; }
+  .table-base td { @apply border-b border-line/70 px-4 py-3 align-middle; }
+}
