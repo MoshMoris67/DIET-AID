@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/admin';
@@ -55,4 +56,14 @@ export async function updateServiceAction(_: FormState, fd: FormData): Promise<F
   const { data, error } = await supabase.from('consultation_services').update({ name: p.data.name, duration_minutes: p.data.duration_minutes }).eq('id', p.data.id).select('id');
   if (error || !data?.length) return { error: 'You do not have permission to change services.' };
   revalidatePath('/admin/settings'); return { success: 'Saved.' };
+}
+
+export async function reviewReportAction(fd: FormData): Promise<void> {
+  const id = z.string().uuid().parse(fd.get('id')); const dec = z.enum(['approved', 'returned']).safeParse(fd.get('decision')); if (!dec.success) redirect(`/admin/reports/${id}?error=${encodeURIComponent('Choose approve or return.')}`); const decision = dec.data!; const reason = String(fd.get('reason') ?? '').trim().slice(0, 1000);
+  const path = `/admin/reports/${id}`;
+  if (decision === 'returned' && !reason) { redirect(`${path}?error=${encodeURIComponent('Give the nutritionist a reason for returning the report.')}`); }
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('consultation_reports').update(decision === 'returned' ? { status: 'returned', return_reason: reason } : { status: 'approved' }).eq('id', id).eq('status', 'submitted').select('id');   // DB trigger + RLS require reports.approve
+  revalidatePath('/admin/reports');
+  redirect(error || !data?.length ? `${path}?error=${encodeURIComponent('Could not update. The report may already be reviewed, or you lack permission.')}` : `/admin/reports?done=${decision}`);
 }
