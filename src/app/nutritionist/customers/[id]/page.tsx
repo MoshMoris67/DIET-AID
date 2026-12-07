@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/session';
 import { formatDateTime } from '@/lib/format';
 import { ACTIVITY } from '@/lib/clinical';
+import { startConversationAction } from '@/app/messaging-actions';
 export const metadata = { title: 'Customer record' };
 const uuidRe = /^[0-9a-f-]{36}$/i;
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -28,7 +29,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const signed = await Promise.all((docs ?? []).map(async (d) => ({ ...d, url: (await supabase.storage.from('assessment-documents').createSignedUrl(d.storage_path, 120)).data?.signedUrl })));
   const latest = assess?.[0]; const weights = (prog ?? []).filter((p) => p.weight_kg != null).map((p) => ({ date: p.recorded_on, value: Number(p.weight_kg) }));
   return (<>
-    <PageHeader title={prof.full_name} description={[prof.gender, prof.location, prof.date_of_birth && `Born ${prof.date_of_birth}`].filter(Boolean).join(' · ')} actions={<Link href={`/nutritionist/meal-plans/new?customer=${id}`} className="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep">New meal plan</Link>} />
+    <PageHeader title={prof.full_name} description={[prof.gender, prof.location, prof.date_of_birth && `Born ${prof.date_of_birth}`].filter(Boolean).join(' · ')} actions={<div className="flex gap-2"><form action={startConversationAction}><input type="hidden" name="other" value={id} /><input type="hidden" name="base" value="/nutritionist/messages" /><button className="rounded-lg border border-brand/40 px-4 py-2.5 text-sm font-semibold text-brand hover:bg-brand-soft">Message</button></form><Link href={`/nutritionist/meal-plans/new?customer=${id}`} className="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep">New meal plan</Link></div>} />
     <Banner saved={sp.saved} error={sp.error} />
     <div className="grid gap-5 lg:grid-cols-2">
       <Card><h2 className="font-semibold">Latest assessment</h2>{latest ? <dl className="mt-3 space-y-1.5 text-sm">

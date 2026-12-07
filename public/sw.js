@@ -5,7 +5,7 @@
 const VERSION = 'v1';
 const STATIC = `dietaid-static-${VERSION}`;
 const PRECACHE = ['/offline', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
-const PRIVATE = [/^\/cart/, /^\/checkout/, /^\/account/, /^\/nutritionist(?!s)/, /^\/admin/, /^\/auth/, /^\/api/, /^\/book/, /^\/payments/, /^\/login/, /^\/register/, /^\/reset-password/];
+const PRIVATE = [/^\/cart/, /^\/consultation/, /^\/notifications/, /^\/checkout/, /^\/account/, /^\/nutritionist(?!s)/, /^\/admin/, /^\/auth/, /^\/api/, /^\/book/, /^\/payments/, /^\/login/, /^\/register/, /^\/reset-password/];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

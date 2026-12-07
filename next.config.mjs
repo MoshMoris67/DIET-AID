@@ -6,11 +6,18 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: '6mb' } },
   async headers() {
     return [
-      { source: '/(.*)', headers: [
+      { source: '/((?!consultation).*)', headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' },
+      ] },
+      // The video room page must be allowed to delegate camera/microphone/screen-share to the embedded call frame.
+      { source: '/consultation/:path*', headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=*, microphone=*, display-capture=*, geolocation=()' },
       ] },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }] },
     ];

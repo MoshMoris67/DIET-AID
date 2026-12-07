@@ -57,6 +57,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {payable && <form action={payBalanceAction} className="mt-4"><input type="hidden" name="appointment_id" value={a.id} /><Button type="submit" className="w-full">Pay balance {formatMoney(bal?.balance_minor, a.currency)}</Button></form>}
         <Link href="/account/payments" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">Payments &amp; receipts →</Link></Card>
     </div>
+    {a.mode === 'online_video' && ['confirmed', 'balance_due'].includes(a.status) && <Card className="mb-5"><h2 className="font-semibold">Video consultation</h2><p className="mt-1 text-sm text-ink-muted">The room opens a few minutes before your appointment. The remaining balance must be paid first.</p><Link href={`/consultation/${a.id}`} className="mt-3 inline-block rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep">Join video consultation</Link></Card>}
     {live && a.status !== 'pending_payment' && (
       <Card className="mt-5"><h2 className="font-semibold">Change or cancel</h2>
         <p className="mt-1 text-sm text-ink-muted">Free of charge up to {hours} hours before the appointment.</p>

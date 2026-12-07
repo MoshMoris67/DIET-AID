@@ -7,9 +7,10 @@ import { LogOut, Menu, X } from 'lucide-react';
 import { LogoMark } from '@/components/site/Logo';
 import { Avatar } from '@/components/ui';
 import { logoutAction } from '@/app/(auth)/actions';
+import { NotificationBell } from './NotificationBell';
 
 export type NavItem = { href: string; label: string };
-export function PortalShell({ title, nav, user, children }: { title: string; nav: NavItem[]; user: { name: string; email: string }; children: ReactNode }) {
+export function PortalShell({ title, nav, user, children }: { title: string; nav: NavItem[]; user: { id: string; name: string; email: string; unread: number }; children: ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const Nav = (
@@ -37,7 +38,7 @@ export function PortalShell({ title, nav, user, children }: { title: string; nav
         <button aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)} className="rounded p-2 text-white">{open ? <X size={22} /> : <Menu size={22} />}</button>
       </div>
       {open && <div className="bg-brand-deep lg:hidden">{Nav}{Foot}</div>}
-      <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+      <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-8"><div className="mb-2 flex justify-end"><NotificationBell userId={user.id} initial={user.unread} /></div>{children}</main>
     </div>
   );
 }
