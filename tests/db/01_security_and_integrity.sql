@@ -15,7 +15,9 @@ create function t.rows_affected(q text) returns bigint language plpgsql as $$ de
 grant execute on all functions in schema t to public;
 
 -- ============ fixtures (as superuser) ============
-select t.throws($$insert into auth.users(id,email,raw_user_meta_data) values (gen_random_uuid(),'noconsent@x.com','{"full_name":"No Consent"}')$$, 'registration requires privacy consent');
+insert into auth.users(id,email,raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000d1','noconsent@x.com','{"full_name":"No Consent","role":"super_admin"}');
+select t.assert((select count(*) from public.user_roles where user_id='00000000-0000-0000-0000-0000000000d1')=0 and (select count(*) from public.customers where user_id='00000000-0000-0000-0000-0000000000d1')=0, 'without recorded consent an account gets no role at all');
+delete from auth.users where id='00000000-0000-0000-0000-0000000000d1';
 
 insert into auth.users(id,email,raw_user_meta_data) values
  ('00000000-0000-0000-0000-0000000000c1','c1@x.com','{"full_name":"Customer One","consent_accepted":"true","role":"super_admin"}'),

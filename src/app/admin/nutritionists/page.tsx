@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data }, { data: cats }] = await Promise.all([
-    supabase.from('nutritionists').select('id,user_id,qualifications,years_experience,category_id,user_profiles(full_name,email,status)').order('created_at', { ascending: false }),
+    supabase.from('nutritionists').select('id,user_id,qualifications,years_experience,category_id,user_profiles!nutritionists_user_id_fkey(full_name,email,status)').order('created_at', { ascending: false }),
     supabase.from('nutritionist_categories').select('id,name').eq('active', true).order('sort_order'),
   ]);
   const rows = (data ?? []) as unknown as Row[];
