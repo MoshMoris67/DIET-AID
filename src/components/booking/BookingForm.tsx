@@ -2,13 +2,14 @@
 import { useActionState, useState } from 'react';
 import { Alert, Button, Card, EmptyState, Field } from '@/components/ui';
 import { bookAndPayAction } from '@/app/book/actions';
+import { bookWithPackageAction } from '@/app/packages/actions';
 import { formatDate, formatMoney, formatTime } from '@/lib/format';
 
 type Props = { nutritionistId: string; serviceId: string; mode: string; serviceName: string; minutes: number; date: string; slots: { slot_start: string; slot_end: string }[];
-  locations: { id: string; name: string; address: string }[]; defaultPhone: string; fee: number; deposit: number; depositPct: number; currency: string; disabled: boolean };
+  locations: { id: string; name: string; address: string }[]; defaultPhone: string; fee: number; deposit: number; depositPct: number; currency: string; disabled: boolean; pkg?: { id: string; remaining: number } | null };
 
 export function BookingForm(p: Props) {
-  const [state, action, pending] = useActionState(bookAndPayAction, undefined);
+  const [state, action, pending] = useActionState(p.pkg ? bookWithPackageAction : bookAndPayAction, undefined);
   const [slot, setSlot] = useState('');
   const [loc, setLoc] = useState(p.locations[0]?.id ?? 'custom');
   const fe = (k: string) => state?.fieldErrors?.[k];
@@ -16,7 +17,7 @@ export function BookingForm(p: Props) {
   return (
     <form action={action} className="mt-6 space-y-6" noValidate>
       {state?.error && <Alert tone="error">{state.error}</Alert>}
-      <input type="hidden" name="nutritionist_id" value={p.nutritionistId} /><input type="hidden" name="service_id" value={p.serviceId} /><input type="hidden" name="mode" value={p.mode} />
+      {p.pkg && <input type="hidden" name="package_id" value={p.pkg.id} />}<input type="hidden" name="nutritionist_id" value={p.nutritionistId} /><input type="hidden" name="service_id" value={p.serviceId} /><input type="hidden" name="mode" value={p.mode} />
       <fieldset><legend className="label">4. Choose a time — {formatDate(p.slots[0]!.slot_start)} (East Africa Time)</legend>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{p.slots.map((s) => (
           <label key={s.slot_start} className={`cursor-pointer rounded-lg border px-2 py-2 text-center text-sm font-medium transition ${slot === s.slot_start ? 'border-brand bg-brand text-white' : 'border-line bg-white hover:border-brand/50'}`}>
@@ -33,6 +34,7 @@ export function BookingForm(p: Props) {
         </fieldset>)}
       <Field label="Anything your nutritionist should know? (optional)" htmlFor="notes"><textarea id="notes" name="notes" rows={2} className="input" /></Field>
 
+      {p.pkg ? <Card className="bg-surface/60"><h2 className="font-semibold">5. Review</h2><dl className="mt-3 space-y-1.5 text-sm"><div className="flex justify-between"><dt className="text-ink-muted">Service</dt><dd>{p.serviceName} · {p.minutes} min</dd></div><div className="flex justify-between"><dt className="text-ink-muted">When</dt><dd>{slot ? `${formatDate(slot)}, ${formatTime(slot)}` : 'Select a time'}</dd></div><div className="flex justify-between font-semibold"><dt>Payment</dt><dd className="text-brand-deep">Covered by your package</dd></div></dl></Card> :
       <Card className="bg-surface/60">
         <h2 className="font-semibold">5. Review</h2>
         <dl className="mt-3 space-y-1.5 text-sm">
@@ -43,8 +45,8 @@ export function BookingForm(p: Props) {
           <div className="flex justify-between"><dt className="text-ink-muted">Balance due before the consultation</dt><dd>{formatMoney(p.fee - p.deposit, p.currency)}</dd></div>
         </dl>
         <p className="mt-3 text-xs text-ink-muted">Your slot is held while you pay. The booking is confirmed only after the deposit is verified with our payment provider.</p>
-      </Card>
-      <Button type="submit" size="lg" className="w-full" disabled={pending || p.disabled}>{pending ? 'Reserving your slot…' : `Pay ${formatMoney(p.deposit, p.currency)} deposit`}</Button>
+      </Card>}
+      <Button type="submit" size="lg" className="w-full" disabled={pending || p.disabled}>{pending ? (p.pkg ? 'Booking…' : 'Reserving your slot…') : p.pkg ? 'Confirm booking' : `Pay ${formatMoney(p.deposit, p.currency)} deposit`}</Button>
     </form>
   );
 }

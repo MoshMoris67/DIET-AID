@@ -11,6 +11,10 @@ const MESSAGES: Record<string, string> = {
   not_payable: 'This booking cannot be paid right now.',
   not_cancellable: 'This appointment can no longer be cancelled.',
   not_reschedulable: 'This appointment can no longer be rescheduled.',
+  package_not_active: 'This package is not active (it may be unpaid, expired or completed).',
+  package_expired: 'That date is after your package expires. Please choose an earlier date.',
+  package_exhausted: 'All sessions in this package are already booked or used.',
+  package_unavailable: 'That package is not available.',
   cancellation_window_closed: 'Changes are only free of charge at least 24 hours before the appointment. Please contact Diet Aid support.',
 };
 export function friendlyBookingError(message: string | undefined): string {

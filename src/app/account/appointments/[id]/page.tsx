@@ -30,13 +30,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ]);
   const hours = Number(win?.value ?? 24);
   const live = ['pending_payment', 'confirmed', 'balance_due'].includes(a.status);
-  const payable = ['confirmed', 'balance_due'].includes(a.status) && (bal?.balance_minor ?? 0) > 0;
+  const payable = !a.package_id && ['confirmed', 'balance_due'].includes(a.status) && (bal?.balance_minor ?? 0) > 0;
   const beforeWindow = new Date(a.starts_at).getTime() - Date.now() >= hours * 3600_000;
   const banner = sp.payment ? BANNERS[sp.payment] : null;
   return (<>
     <PageHeader title="Appointment" description={a.reference} actions={<StatusBadge status={a.status} />} />
     <div className="mb-4 space-y-3">
       {banner && <Alert tone={banner[0]}>{banner[1]}</Alert>}
+      {sp.booked && <Alert tone="success">Session booked from your package and confirmed.</Alert>}
       {sp.cancelled && <Alert tone="success">Appointment cancelled. If you had paid, a refund request has been raised for review.</Alert>}
       {sp.rescheduled && <Alert tone="success">Appointment rescheduled. Your payments moved with it.</Alert>}
       {sp.error && <Alert tone="error">{sp.error}</Alert>}
@@ -49,13 +50,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {a.mode === 'telephone' && <div className="flex justify-between"><dt className="text-ink-muted">We will call</dt><dd>{a.contact_phone}</dd></div>}
         {loc && <div className="flex justify-between gap-4"><dt className="text-ink-muted">Location</dt><dd className="text-right">{loc.name && <span className="block font-medium">{loc.name}</span>}{loc.address}{loc.directions && <span className="block text-xs text-ink-muted">{loc.directions}</span>}</dd></div>}
         {orig && <div className="flex justify-between"><dt className="text-ink-muted">Rescheduled from</dt><dd><Link className="text-brand underline" href={`/account/appointments/${orig.id}`}>{formatDateTime(orig.starts_at)}</Link></dd></div>}</dl></Card>
-      <Card><h2 className="font-semibold">Payment</h2><dl className="mt-3 space-y-2 text-sm">
+      {a.package_id ? <Card><h2 className="font-semibold">Payment</h2><p className="mt-3 text-sm">This session is covered by your consultation package, so nothing is due.</p><Link href="/account/packages" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">View my packages →</Link></Card> : <Card><h2 className="font-semibold">Payment</h2><dl className="mt-3 space-y-2 text-sm">
         <div className="flex justify-between"><dt className="text-ink-muted">Consultation fee (agreed at booking)</dt><dd>{formatMoney(a.price_minor, a.currency)}</dd></div>
         <div className="flex justify-between"><dt className="text-ink-muted">Deposit ({Number(a.deposit_percent)}%)</dt><dd>{formatMoney(a.deposit_minor, a.currency)}</dd></div>
         <div className="flex justify-between"><dt className="text-ink-muted">Paid so far</dt><dd>{formatMoney(bal?.paid_minor ?? 0, a.currency)}</dd></div>
         <div className="flex justify-between font-semibold"><dt>Outstanding balance</dt><dd>{formatMoney(a.status === 'pending_payment' ? a.price_minor : bal?.balance_minor ?? 0, a.currency)}</dd></div></dl>
         {payable && <form action={payBalanceAction} className="mt-4"><input type="hidden" name="appointment_id" value={a.id} /><Button type="submit" className="w-full">Pay balance {formatMoney(bal?.balance_minor, a.currency)}</Button></form>}
-        <Link href="/account/payments" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">Payments &amp; receipts →</Link></Card>
+        <Link href="/account/payments" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">Payments &amp; receipts →</Link></Card>}
     </div>
     {a.mode === 'online_video' && ['confirmed', 'balance_due'].includes(a.status) && <Card className="mb-5"><h2 className="font-semibold">Video consultation</h2><p className="mt-1 text-sm text-ink-muted">The room opens a few minutes before your appointment. The remaining balance must be paid first.</p><Link href={`/consultation/${a.id}`} className="mt-3 inline-block rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep">Join video consultation</Link></Card>}
     {live && a.status !== 'pending_payment' && (
