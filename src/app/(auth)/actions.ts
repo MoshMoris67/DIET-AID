@@ -18,7 +18,13 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
     email: parsed.data.email, password,
     options: { emailRedirectTo: `${siteUrl}/auth/callback`, data: { ...meta, consent_accepted: 'true', consent_version: CONSENT_VERSION } },
   });
-  if (error) return { error: error.message.includes('already') ? 'An account with this email already exists. Try signing in.' : 'We could not create your account. Please check your details and try again.' };
+  if (error) {
+    const code = (error as { code?: string }).code ?? ''; const status = (error as { status?: number }).status;
+    if (code === 'over_email_send_rate_limit' || status === 429) return { error: 'We are sending a lot of verification emails right now. Please wait a few minutes and try again.' };
+    if (/not authorized/i.test(error.message)) return { error: 'We cannot send a verification email to that address yet. Please contact Diet Aid support.' };
+    if (code === 'user_already_exists' || error.message.includes('already')) return { error: 'An account with this email already exists. Try signing in.' };
+    return { error: 'We could not create your account. Please check your details and try again.' };
+  }
   if (data.session) redirect('/account');
   return { success: 'Account created. Check your email for a verification link, then sign in.' };
 }
