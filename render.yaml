@@ -1,0 +1,61 @@
+# Render Blueprint — creates the Diet Aid web app and (optionally) a 5-minute scheduler for the email sweep.
+# Secrets are marked `sync: false`: Render asks for them in the dashboard and they are never stored in git.
+services:
+  - type: web
+    name: diet-aid
+    runtime: node
+    region: frankfurt            # closest to the Supabase project (eu-central-1)
+    plan: starter                # the free plan sleeps when idle and can miss payment callbacks — use a paid plan in production
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://mczjtvzqftijroxacpcz.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY       # publishable key (safe for the browser)
+        value: sb_publishable_HNrnjSfeEWPIF1Z11UvIIQ_HT-5UnIT
+      - key: NEXT_PUBLIC_SITE_URL                # your public address, e.g. https://diet-aid.onrender.com (set after the first deploy, then redeploy)
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY           # Supabase → Project Settings → API → service_role (SECRET)
+        sync: false
+      - key: PESAPAL_ENV
+        value: sandbox                           # change to "live" only when going live
+      - key: PESAPAL_CONSUMER_KEY
+        sync: false
+      - key: PESAPAL_CONSUMER_SECRET
+        sync: false
+      - key: PESAPAL_IPN_ID                      # printed by scripts/register-pesapal-ipn.mjs
+        sync: false
+      - key: DAILY_API_KEY
+        sync: false
+      - key: DAILY_DOMAIN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+
+  # Sends queued notification emails and runs maintenance. (Holds, balances and reminders already run inside the database.)
+  - type: cron
+    name: diet-aid-maintenance
+    runtime: node
+    region: frankfurt
+    schedule: "*/5 * * * *"
+    buildCommand: "true"
+    startCommand: 'curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/maintenance"'
+    envVars:
+      - key: CRON_SECRET
+        fromService:
+          type: web
+          name: diet-aid
+          envVarKey: CRON_SECRET
+      - key: SITE_URL
+        fromService:
+          type: web
+          name: diet-aid
+          envVarKey: NEXT_PUBLIC_SITE_URL
