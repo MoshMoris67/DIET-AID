@@ -1,4 +1,17 @@
-# Deploying Diet Aid on Render
+# Deploying Diet Aid
+
+Two ready-made options. **Vercel** is simplest for testing (free, no card, never sleeps); **Render** is also supported (`render.yaml`, free plan sleeps when idle).
+
+## Option A — Vercel (recommended for testing)
+1. vercel.com → sign up with GitHub (no card for the Hobby plan) → **Add New → Project** → import `MoshMoris67/DIET-AID`.
+2. Set **Production Branch** to `claude/youthful-einstein-h7xhf3` (the repo's `main` is still empty) — *Settings → Git*.
+3. Before the first deploy, add these under **Environment Variables** (same names as the table below):
+   `NEXT_PUBLIC_SUPABASE_URL=https://mczjtvzqftijroxacpcz.supabase.co`, `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_HNrnjSfeEWPIF1Z11UvIIQ_HT-5UnIT`, `SUPABASE_SERVICE_ROLE_KEY` (secret), `PESAPAL_ENV=sandbox`, plus the Pesapal / Daily / Resend values when you have them, and `CRON_SECRET` (any long random string).
+4. Deploy. Copy the address (e.g. `https://diet-aid.vercel.app`), set `NEXT_PUBLIC_SITE_URL` to it, and **Redeploy** (public variables are fixed at build time).
+5. Continue with steps 3–7 below (Supabase sign-in URLs, Pesapal callback, smoke test, first admin, sandbox booking).
+- The Hobby plan's terms limit it to personal/non-commercial use: fine for testing; use Pro for the live business. Hobby cron jobs run at most daily, so use cron-job.org (free) to call `/api/cron/maintenance` every 5 minutes if you want reminder emails.
+
+## Option B — Render
 
 Everything you need is in `render.yaml`. Secrets are entered in Render's dashboard and never committed.
 
