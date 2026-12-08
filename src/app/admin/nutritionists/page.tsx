@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       {sp.created === 'nomail' && <Alert tone="warning">Account created, but the invitation email could not be sent (email delivery is probably not configured). Use “Forgot password” for this address once email is set up.</Alert>}
       {sp.error && <Alert tone="error">{sp.error}</Alert>}
     </div>
-    {rows.length ? <Card className="!p-0 overflow-x-auto"><table className="table-base"><thead><tr><th>Name</th><th>Qualifications</th><th>Category</th><th>Status</th><th>Account</th></tr></thead>
+    {rows.length ? <Card className="!p-0 overflow-x-auto"><table className="table-base"><thead><tr><th>Name</th><th>Qualifications</th><th>Category</th><th>Status</th><th>Account</th><th>Schedule</th></tr></thead>
       <tbody>{rows.map((r) => (
         <tr key={r.id}>
           <td><p className="font-medium">{r.user_profiles?.full_name}</p><p className="text-xs text-ink-muted">{r.user_profiles?.email}</p></td>
@@ -33,6 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
           <td><Badge tone={r.user_profiles?.status === 'active' ? 'green' : 'red'}>{r.user_profiles?.status}</Badge></td>
           <td><form action={setStatusAction}><input type="hidden" name="user_id" value={r.user_id} /><input type="hidden" name="status" value={r.user_profiles?.status === 'active' ? 'deactivated' : 'active'} />
             <button className="text-sm font-semibold text-brand hover:underline">{r.user_profiles?.status === 'active' ? 'Deactivate' : 'Activate'}</button></form></td>
+          <td><Link href={`/admin/nutritionists/${r.id}/schedule`} className="text-sm font-semibold text-brand hover:underline">Manage hours</Link></td>
         </tr>))}</tbody></table></Card>
       : <EmptyState title="No nutritionists yet" action={<Link href="/admin/nutritionists/new" className="font-semibold text-brand hover:underline">Create the first nutritionist account</Link>}>Verify qualifications first, then create the account.</EmptyState>}
   </>);
