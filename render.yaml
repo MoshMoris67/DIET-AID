@@ -5,7 +5,7 @@ services:
     name: diet-aid
     runtime: node
     region: frankfurt            # closest to the Supabase project (eu-central-1)
-    plan: starter                # the free plan sleeps when idle and can miss payment callbacks — use a paid plan in production
+    plan: free                   # TEST ONLY: the free plan sleeps after ~15 min idle (first request then takes ~30s) and can miss payment callbacks. Use "starter" or above for real customers.
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -40,22 +40,26 @@ services:
       - key: CRON_SECRET
         generateValue: true
 
-  # Sends queued notification emails and runs maintenance. (Holds, balances and reminders already run inside the database.)
-  - type: cron
-    name: diet-aid-maintenance
-    runtime: node
-    region: frankfurt
-    schedule: "*/5 * * * *"
-    buildCommand: "true"
-    startCommand: 'curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/maintenance"'
-    envVars:
-      - key: CRON_SECRET
-        fromService:
-          type: web
-          name: diet-aid
-          envVarKey: CRON_SECRET
-      - key: SITE_URL
-        fromService:
-          type: web
-          name: diet-aid
-          envVarKey: NEXT_PUBLIC_SITE_URL
+  # OPTIONAL — not enabled, because Render has no free cron plan (cheapest is about US$1/month and asks for a card).
+  # Holds expiring, balances flagged due and reminders queued already run inside the database every 5 minutes.
+  # This job only sends queued notification emails. To enable it, uncomment the block below and re-sync the Blueprint,
+  # or call GET /api/cron/maintenance every 5 minutes from any scheduler with the header "Authorization: Bearer <CRON_SECRET>".
+#   # Sends queued notification emails and runs maintenance. (Holds, balances and reminders already run inside the database.)
+#   - type: cron
+#     name: diet-aid-maintenance
+#     runtime: node
+#     region: frankfurt
+#     schedule: "*/5 * * * *"
+#     buildCommand: "true"
+#     startCommand: 'curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/maintenance"'
+#     envVars:
+#       - key: CRON_SECRET
+#         fromService:
+#           type: web
+#           name: diet-aid
+#           envVarKey: CRON_SECRET
+#       - key: SITE_URL
+#         fromService:
+#           type: web
+#           name: diet-aid
+#           envVarKey: NEXT_PUBLIC_SITE_URL

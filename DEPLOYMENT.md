@@ -8,7 +8,7 @@ Everything you need is in `render.yaml`. Secrets are entered in Render's dashboa
 
 ## 1. Create the services (about 5 minutes)
 1. Render dashboard → **New → Blueprint** → connect GitHub → pick `MoshMoris67/DIET-AID` and the branch above.
-2. Render reads `render.yaml` and shows two services: **diet-aid** (web) and **diet-aid-maintenance** (cron, ~US$1/month, sends queued emails).
+2. Render reads `render.yaml` and shows one service: **diet-aid** (web, **free plan** so no card is needed for testing). A paid scheduler job is included but commented out — see *Operating notes*.
 3. It asks for the secret values. Fill what you have now; the rest can be added later under *Environment*:
 
 | Variable | Where to get it | Needed for |
@@ -22,7 +22,7 @@ Everything you need is in `render.yaml`. Secrets are entered in Render's dashboa
 
 `CRON_SECRET` is generated for you. `PESAPAL_ENV` stays `sandbox` until you go live.
 
-> Use a **paid** web plan. The free plan sleeps when idle, so a payment confirmation from Pesapal can arrive while the app is asleep.
+> The Blueprint uses Render's **free** plan so you can test without a card. A free service sleeps after ~15 minutes idle, so the first page load takes ~30 seconds and a payment confirmation from Pesapal can arrive while it is asleep (the customer's return visit still re-verifies the payment, so nothing is lost — but it can look slow). Before real customers, change `plan: free` to `plan: starter` in `render.yaml`.
 
 ## 2. Tell the app its own address
 After the first deploy, copy the URL Render gives you into `NEXT_PUBLIC_SITE_URL` and click **Manual Deploy → Deploy latest commit** (public variables are baked in at build time).
@@ -59,6 +59,6 @@ SUPABASE_URL=https://mczjtvzqftijroxacpcz.supabase.co SUPABASE_SERVICE_ROLE_KEY=
 Register a customer, complete an assessment, book a consultation and pay the deposit with Pesapal's sandbox test credentials. The booking should become **Confirmed** only after Pesapal's server-side confirmation arrives.
 
 ## Operating notes
-- **Scheduler:** holds expiring, balances flagged due and reminders queued run inside the database every 5 minutes. The Render cron job only sends queued emails.
+- **Scheduler:** holds expiring, balances flagged due and reminders queued run inside the database every 5 minutes. Only **sending queued emails** needs an outside caller: uncomment the cron block in `render.yaml` (about US$1/month), or call `GET /api/cron/maintenance` every 5 minutes from any free scheduler (for example cron-job.org) with the header `Authorization: Bearer <CRON_SECRET>`. Without it, emails are still sent right after each payment, but reminder emails are not.
 - **Backups:** Supabase Pro includes daily backups and point-in-time recovery; enable it before real customer data arrives.
 - **Going live with Pesapal:** swap in your live key/secret, set `PESAPAL_ENV=live`, re-run step 4 with the live credentials, redeploy.
