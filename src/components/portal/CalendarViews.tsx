@@ -29,7 +29,7 @@ export function TimeGutter() {
 export function TimeGrid({ days, appts, blocks, hours, today }: { days: string[]; appts: CalAppt[]; blocks: CalBlock[]; hours: CalHours[]; today: string }) {
   const by = (d: string) => appts.filter((a) => ymdOf(new Date(a.starts_at)) === d);
   return (
-    <div className="overflow-x-auto rounded-xl2 border border-line bg-white shadow-card">
+    <div tabIndex={0} role="region" aria-label="Calendar" className="overflow-x-auto rounded-xl2 border border-line bg-white shadow-card">
       <div className="min-w-[640px]">
         <div className="flex border-b border-line"><div className="w-12 shrink-0" />{days.map((d) => <Link key={d} href={`/nutritionist/calendar?view=day&date=${d}`} className={`flex-1 border-l border-line py-2 text-center text-xs font-semibold hover:bg-brand-soft ${d === today ? 'text-brand' : 'text-ink'}`}>{labelDay(d)}{d === today && <span className="ml-1 rounded-full bg-brand px-1.5 text-[9px] text-white">today</span>}</Link>)}</div>
         <div className="flex"><TimeGutter />{days.map((d) => <div key={d} className="flex-1"><DayColumn day={d} appts={by(d)} blocks={blocks} hours={hours} compact={days.length > 1} /></div>)}</div>

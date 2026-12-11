@@ -21,7 +21,8 @@ export function ButtonLink({ variant = 'primary', size = 'md', className, href, 
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={clsx('rounded-xl2 border border-line bg-card p-5 shadow-card sm:p-6', className)}>{children}</div>;
+  const scroll = Boolean(className?.includes('overflow-x-auto'));   // a horizontally scrollable table must be reachable by keyboard
+  return <div className={clsx('rounded-xl2 border border-line bg-card p-5 shadow-card sm:p-6', className)} {...(scroll ? { tabIndex: 0, role: 'region', 'aria-label': 'Scrollable table' } : {})}>{children}</div>;
 }
 
 const TONES = {

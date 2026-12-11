@@ -43,7 +43,7 @@ export default async function Home() {
           </div>
           <Card className="!p-0 overflow-hidden">
             <div className="bg-brand-deep p-6 text-white sm:p-8">
-              <p className="text-sm font-semibold text-gold">How it works</p>
+              <p className="text-sm font-semibold text-gold-bright">How it works</p>
               <ol className="mt-4 space-y-4">
                 {[[CalendarCheck, 'Choose a nutritionist and a time that suits you'], [ClipboardList, 'Complete a short nutrition assessment'], [Video, 'Consult online, by phone or in person'], [Apple, 'Receive your approved report and meal plan']].map(([Icon, t], i) => {
                   const I = Icon as typeof Apple;

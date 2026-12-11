@@ -19,8 +19,8 @@ export function NutritionistCard({ n }: { n: PublicNutritionist }) {
       <dl className="mt-3 space-y-1 text-sm">
         <div className="flex gap-2"><dt className="text-ink-muted">Experience</dt><dd className="font-medium">{n.years_experience} {n.years_experience === 1 ? 'year' : 'years'}</dd></div>
         {n.specializations.length > 0 && <div className="flex gap-2"><dt className="text-ink-muted">Focus</dt><dd className="font-medium">{n.specializations.slice(0, 3).join(', ')}</dd></div>}
-        <div className="flex flex-wrap gap-1.5 pt-1">{n.consultation_modes.map((m) => <Badge key={m}>{MODE_LABEL[m] ?? m}</Badge>)}</div>
       </dl>
+      <div className="mt-2 flex flex-wrap gap-1.5">{n.consultation_modes.map((m) => <Badge key={m}>{MODE_LABEL[m] ?? m}</Badge>)}</div>
       <div className="mt-auto flex items-end justify-between gap-3 pt-5">
         <div><p className="text-xs text-ink-muted">Consultation fee</p><p className="text-lg font-bold text-brand-deep">{formatMoney(n.consultation_fee, n.currency)}</p></div>
         <ButtonLink href={`/nutritionists/${n.id}`} variant="secondary" size="sm">View profile</ButtonLink>

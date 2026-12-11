@@ -37,7 +37,7 @@ export default async function NutritionistProfile({ params, searchParams }: { pa
         {pkgs?.map((k) => { const total = Math.round(n.consultation_fee * k.session_count * (1 - Number(k.discount_percent) / 100)); return (
           <form key={k.id} action={buyPackageAction} className="mt-5 border-t border-line pt-4"><input type="hidden" name="package_id" value={k.id} /><input type="hidden" name="nutritionist_id" value={n.id} />
             <p className="text-sm font-semibold">{k.name}</p><p className="text-xs text-ink-muted">{k.session_count} sessions with {n.full_name}{k.expiry_days ? `, valid ${k.expiry_days} days` : ''}</p>
-            <p className="mt-1 text-xl font-bold text-brand-deep">{formatMoney(total, n.currency)}{Number(k.discount_percent) > 0 && <span className="ml-2 text-xs font-semibold text-gold">save {Number(k.discount_percent)}%</span>}</p>
+            <p className="mt-1 text-xl font-bold text-brand-deep">{formatMoney(total, n.currency)}{Number(k.discount_percent) > 0 && <span className="ml-2 text-xs font-semibold text-gold-ink">save {Number(k.discount_percent)}%</span>}</p>
             <button className="mt-2 w-full rounded-lg border border-brand/40 px-4 py-2.5 text-sm font-semibold text-brand hover:bg-brand-soft">Buy package</button></form>); })}
       </Card></aside>
     </div></div>

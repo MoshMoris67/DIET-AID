@@ -7,7 +7,7 @@ export default {
     extend: {
       colors: {
         brand: { DEFAULT: c('brand'), deep: c('brand-deep'), fresh: c('brand-fresh'), soft: c('brand-soft') },
-        gold: { DEFAULT: c('gold'), soft: c('gold-soft') },
+        gold: { DEFAULT: c('gold'), soft: c('gold-soft'), bright: c('gold-bright'), ink: c('gold-ink') },
         surface: { DEFAULT: c('surface'), card: c('card') },
         ink: { DEFAULT: c('ink'), muted: c('ink-muted') },
         line: c('line'),

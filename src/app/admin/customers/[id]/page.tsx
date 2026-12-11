@@ -7,12 +7,13 @@ import { LineChart } from '@/components/charts/LineChart';
 import { AdminBanner } from '@/components/portal/AdminBanner';
 import { createClient } from '@/lib/supabase/server';
 import { hasPermission, requirePermission } from '@/lib/auth/session';
+import { eraseCustomerAction } from '../../erase-actions';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { ACTIVITY } from '@/lib/clinical';
 import { setUserStatusAction } from '../../people-actions';
 export const metadata = { title: 'Customer' };
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const { id } = await params; const sp = await searchParams; await requirePermission('customers.view'); if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { id } = await params; const sp = await searchParams; const me = await requirePermission('customers.view'); if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
   const { data: p } = await supabase.from('user_profiles').select('full_name,email,phone,date_of_birth,gender,location,seeking_reason,status,created_at,consent_version,consent_at').eq('id', id).maybeSingle(); if (!p) notFound();
   const [clinical, canUsers] = await Promise.all([hasPermission('customers.records.view'), hasPermission('users.manage')]);
@@ -33,5 +34,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="mt-5 grid gap-5 sm:grid-cols-2"><div><h3 className="text-sm font-semibold">Weight trend</h3><LineChart points={w} unit="kg" label="Weight" /></div><div><h3 className="text-sm font-semibold">Meal plans</h3>{plans?.length ? <ul className="mt-1 text-sm">{plans.map((m) => <li key={m.id}>{m.title} <Badge>{m.status}</Badge></li>)}</ul> : <p className="text-sm text-ink-muted">None.</p>}</div></div>
           <h3 className="mt-5 text-sm font-semibold">Consultation notes (private to the nutritionist)</h3>{notes?.length ? <ul className="mt-1 space-y-2 text-sm">{notes.map((n) => <li key={n.id} className="rounded-lg bg-surface p-3"><p className="text-xs text-ink-muted">{formatDateTime(n.updated_at)}</p><p className="whitespace-pre-line">{n.private_notes}</p>{n.recommendations && <p className="mt-1 text-ink-muted">Recommendations: {n.recommendations}</p>}</li>)}</ul> : <p className="text-sm text-ink-muted">None.</p>}</Card></>
       : <div className="lg:col-span-2"><Alert tone="info">Health records are hidden. They require the separate “view sensitive customer records” permission, which a Super Admin can grant under Roles &amp; permissions.</Alert></div>}
+      {me.roles.includes('super_admin') && p.status !== 'deactivated' || (me.roles.includes('super_admin') && !p.email.endsWith('@deleted.invalid')) ? <Card className="lg:col-span-2 border-danger/40"><details><summary className="cursor-pointer font-semibold text-danger">Erase this customer&apos;s personal data</summary>
+        <p className="mt-3 text-sm text-ink-muted">Removes the name, contact details, health assessments, progress, uploaded documents and delivery addresses, and disables the login. Payment and audit records are kept (legal retention) but no longer identify the person. Requires no open bookings or orders. <strong>This cannot be undone.</strong></p>
+        <form action={eraseCustomerAction} className="mt-4 flex flex-wrap items-end gap-3"><input type="hidden" name="user_id" value={id} /><div><label className="label" htmlFor="confirm">Type ERASE to confirm</label><input id="confirm" name="confirm" className="input" autoComplete="off" /></div><Button type="submit" variant="danger">Erase personal data</Button></form></details></Card> : null}
     </div></>);
 }

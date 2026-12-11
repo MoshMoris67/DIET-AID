@@ -10,7 +10,7 @@ export function ProfileForm({ profile }: { profile: P }) {
   return (
     <form action={action} className="max-w-xl space-y-4" noValidate>
       {state?.error && <Alert tone="error">{state.error}</Alert>}{state?.success && <Alert tone="success">{state.success}</Alert>}
-      <Field label="Email" hint="Contact support to change your email"><input className="input" value={profile.email} disabled readOnly /></Field>
+      <Field label="Email" htmlFor="email" hint="Contact support to change your email"><input id="email" className="input" value={profile.email} disabled readOnly /></Field>
       <Field label="Full name" htmlFor="full_name" error={fe('full_name')}><input id="full_name" name="full_name" defaultValue={profile.full_name} className="input" required /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Phone" htmlFor="phone" error={fe('phone')}><input id="phone" name="phone" type="tel" defaultValue={profile.phone ?? ''} className="input" /></Field>

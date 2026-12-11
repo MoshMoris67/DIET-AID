@@ -12,7 +12,7 @@ export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
 }
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="Diet Aid Nutrition Consultants — home">
+    <Link href="/" className="flex items-center gap-2.5">
       <LogoMark />
       <span className="leading-tight">
         <span className={`block text-lg font-bold ${light ? 'text-white' : 'text-brand-deep'}`}>Diet Aid</span>

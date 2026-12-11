@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   not_payable: 'This booking cannot be paid right now.',
   not_cancellable: 'This appointment can no longer be cancelled.',
   not_reschedulable: 'This appointment can no longer be rescheduled.',
+  too_many_holds: 'You already have 3 unpaid reservations. Pay for or release one before reserving another.',
   package_not_active: 'This package is not active (it may be unpaid, expired or completed).',
   package_expired: 'That date is after your package expires. Please choose an earlier date.',
   package_exhausted: 'All sessions in this package are already booked or used.',

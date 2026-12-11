@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured, siteUrl } from '@/lib/env';
 import { CONSENT_VERSION, emailSchema, fieldErrors, loginSchema, registerSchema, resetSchema, safeNext, type FormState } from '@/lib/validation/auth';
 import { homePathFor, type RoleKey } from '@/lib/auth/session';
+import { allow, clientIp } from '@/lib/rate-limit';
 
 const NOT_READY: FormState = { error: 'The service is not connected yet. Please try again later.' };
 
@@ -12,6 +13,7 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
   if (!isSupabaseConfigured) return NOT_READY;
   const parsed = registerSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  if (!(await allow(`register:${await clientIp()}`, 6, 3600))) return { error: 'Too many sign-up attempts from your connection. Please try again later.' };
   const { password, consent: _c, ...meta } = parsed.data;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -33,6 +35,8 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   if (!isSupabaseConfigured) return NOT_READY;
   const parsed = loginSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  const ip = await clientIp();
+  if (!(await allow(`login:${ip}:${parsed.data.email}`, 8, 600)) || !(await allow(`login-ip:${ip}`, 40, 600))) return { error: 'Too many sign-in attempts. Please wait a few minutes and try again.' };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) return { error: error?.message === 'Email not confirmed' ? 'Please verify your email first — check your inbox for the link.' : 'Incorrect email or password.' };
@@ -54,6 +58,8 @@ export async function forgotPasswordAction(_: FormState, fd: FormData): Promise<
   if (!isSupabaseConfigured) return NOT_READY;
   const parsed = emailSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  const ip = await clientIp();
+  if (!(await allow(`forgot:${ip}`, 8, 3600)) || !(await allow(`forgot-email:${parsed.data.email}`, 3, 3600))) return { success: 'If an account exists for that email, a reset link is on its way.' };   // same answer: no enumeration, no spam
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${siteUrl}/auth/callback?next=/reset-password` });
   // Same response whether or not the account exists (no account enumeration).

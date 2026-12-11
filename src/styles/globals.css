@@ -10,13 +10,15 @@
   --brand-soft: 231 242 235;
   --gold: 201 164 76;          /* #C9A44C */
   --gold-soft: 247 240 222;
+  --gold-bright: 232 208 140;  /* gold text on deep green */
+  --gold-ink: 122 93 18;       /* gold text on white */
   --surface: 246 248 245;      /* #F6F8F5 */
   --card: 255 255 255;
   --ink: 38 52 45;             /* #26342D */
   --ink-muted: 98 112 104;
   --line: 224 231 226;
   --danger: 185 56 56;
-  --warn: 176 122 18;
+  --warn: 125 80 0;
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }

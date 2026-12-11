@@ -10,6 +10,10 @@ Next.js 15 (App Router) + Tailwind + Supabase (Postgres, Auth, RLS, Storage). On
 - Public site: home, about, services, nutritionists (filter by category/specialisation), shop listing, contact, privacy. PWA manifest, service worker, offline page.
 - **Not yet built (later stages):** booking engine & payments, assessments/reports/meal plans UI, cart/checkout/inventory UI, messaging, video, financial reports.
 
+## Status — all six stages built
+Foundation · booking & payments · consultations · shop & finance · messaging & video · hardening. See `SECURITY.md` (controls, tests, accepted risks), `docs/RUNBOOK.md` (backups, key rotation, incidents, data requests) and `DEPLOYMENT.md` (Vercel/Render).
+Known external dependencies: Pesapal live credentials, Daily (video), Resend/SMTP (email) — each degrades to a clear "not configured" state until connected.
+
 ## Run
 ```bash
 cp .env.example .env.local      # fill Supabase values
