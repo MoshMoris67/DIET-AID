@@ -2,7 +2,7 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  images: { remotePatterns: supabaseHost ? [{ protocol: 'https', hostname: supabaseHost }] : [] },
+  images: { formats: ['image/avif', 'image/webp'], minimumCacheTTL: 2592000, remotePatterns: supabaseHost ? [{ protocol: 'https', hostname: supabaseHost }] : [] },
   experimental: { serverActions: { bodySizeLimit: '6mb' } },
   async headers() {
     return [

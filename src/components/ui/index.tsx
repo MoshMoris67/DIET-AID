@@ -2,16 +2,17 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode, AnchorHTMLAttributes } from 'react';
 
-type Variant = 'primary' | 'secondary' | 'gold' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'gold' | 'ghost' | 'danger' | 'citrus';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-deep shadow-sm',
+  citrus: 'bg-citrus text-white hover:brightness-95 shadow-sm',
   secondary: 'border border-brand/40 bg-white text-brand hover:bg-brand-soft',
   gold: 'bg-gold text-ink hover:brightness-95 shadow-sm',
   ghost: 'text-brand hover:bg-brand-soft',
   danger: 'bg-danger text-white hover:brightness-95',
 };
 const SIZES = { sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2.5 text-sm', lg: 'px-6 py-3 text-base' };
-const base = 'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-50';
+const base = 'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
 
 export function Button({ variant = 'primary', size = 'md', className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: keyof typeof SIZES }) {
   return <button className={clsx(base, VARIANTS[variant], SIZES[size], className)} {...p} />;

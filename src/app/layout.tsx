@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import '@/styles/globals.css';
 import { RegisterSW } from '@/components/site/RegisterSW';
+import { display, sans } from '@/lib/fonts';
 
 export const metadata: Metadata = {
   title: { default: 'Diet Aid Nutrition Consultants', template: '%s | Diet Aid' },
@@ -14,7 +15,7 @@ export const viewport: Viewport = { themeColor: '#176B45', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body className="flex min-h-screen flex-col">
         {children}
         <RegisterSW />

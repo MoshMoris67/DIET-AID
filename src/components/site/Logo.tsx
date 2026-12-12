@@ -12,10 +12,10 @@ export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
 }
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
-      <LogoMark />
+    <Link href="/" className="group flex items-center gap-2.5">
+      <span className="transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-105"><LogoMark /></span>
       <span className="leading-tight">
-        <span className={`block text-lg font-bold ${light ? 'text-white' : 'text-brand-deep'}`}>Diet Aid</span>
+        <span className={`display block text-xl ${light ? 'text-white' : 'text-brand-deep'}`}>Diet Aid</span>
         <span className={`block text-[11px] font-medium tracking-wide ${light ? 'text-white/80' : 'text-ink-muted'}`}>Nutrition Consultants</span>
       </span>
     </Link>

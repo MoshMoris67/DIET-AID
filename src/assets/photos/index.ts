@@ -1,0 +1,23 @@
+// Royalty-free photography (Unsplash licence). Sources are listed in CREDITS.md. Replace any file with the client's own photography at the same filename.
+export { default as heroBowl } from './hero-bowl.jpg';
+export { default as heroSalad } from './hero-salad.jpg';
+export { default as citrus } from './citrus.jpg';
+export { default as blueberries } from './blueberries.jpg';
+export { default as avocado } from './avocado.jpg';
+export { default as fruitBowl } from './fruitbowl.jpg';
+export { default as consult } from './consult-talk.jpg';
+export { default as assess } from './assess.jpg';
+export { default as weight } from './weight.jpg';
+export { default as mealPlan } from './mealplan.jpg';
+export { default as coaching } from './coaching.jpg';
+export { default as family } from './family.jpg';
+export { default as flatlayGreen } from './flatlay-green.jpg';
+export { default as aboutBreakfast } from './about-breakfast.jpg';
+export { default as salmon } from './salmon.jpg';
+export { default as berriesWhite } from './berries-white.jpg';
+export { default as shelves } from './shelves.jpg';
+export { default as loginBowl } from './login-bowl.jpg';
+export { default as greens } from './greens.jpg';
+export { default as saladBar } from './saladbar.jpg';
+export { default as saladPlate } from './salad-plate.jpg';
+export { default as spread } from './spread.jpg';
